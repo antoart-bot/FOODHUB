@@ -1,0 +1,827 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171717">
+  <title>Painel | FoodHub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="painel.css">
+
+  <style>
+    .category-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(5px);
+    }
+
+    .category-modal-overlay.open {
+      display: flex;
+    }
+
+    .category-modal {
+      width: min(100%, 480px);
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 24px 80px rgba(0,0,0,.2);
+      animation: categoryModalIn .2s ease;
+    }
+
+    @keyframes categoryModalIn {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .category-modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .category-modal-top h2 {
+      margin: 0 0 6px;
+      color: #171717;
+      font: 800 22px Manrope, sans-serif;
+    }
+
+    .category-modal-top p {
+      margin: 0;
+      color: #777;
+      font-size: 13px;
+    }
+
+    .category-modal-close {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border: 0;
+      border-radius: 9px;
+      background: #f2f2f2;
+      color: #333;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .category-modal-form {
+      display: flex;
+      gap: 9px;
+      margin-bottom: 24px;
+    }
+
+    .category-modal-form input {
+      min-width: 0;
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid #e5e5e5;
+      border-radius: 9px;
+      outline: none;
+      font: inherit;
+    }
+
+    .category-modal-form input:focus {
+      border-color: #222;
+    }
+
+    .category-modal-form button,
+    .category-edit-save {
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: #171717;
+      color: #fff;
+      font: 700 13px Manrope, sans-serif;
+      cursor: pointer;
+    }
+
+    .category-modal-list-title {
+      margin: 0 0 12px;
+      color: #333;
+      font: 800 13px Manrope, sans-serif;
+    }
+
+    .category-modal-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .category-modal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #ededed;
+      border-radius: 11px;
+    }
+
+    .category-modal-item strong {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: #222;
+      font-size: 14px;
+    }
+
+    .category-modal-actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 7px;
+    }
+
+    .category-modal-actions button {
+      padding: 7px 10px;
+      border: 1px solid #e7e7e7;
+      border-radius: 7px;
+      background: #fff;
+      color: #333;
+      font: 600 12px Manrope, sans-serif;
+      cursor: pointer;
+    }
+
+    .category-modal-actions .category-delete {
+      border-color: #f1dada;
+      color: #c33b3b;
+    }
+
+    .category-modal-empty {
+      padding: 18px;
+      border-radius: 10px;
+      background: #f7f7f7;
+      color: #777;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .category-edit-area {
+      display: none;
+      margin: 0 0 20px;
+      padding: 14px;
+      border: 1px solid #e8e8e8;
+      border-radius: 11px;
+      background: #fafafa;
+    }
+
+    .category-edit-area.open {
+      display: block;
+    }
+
+    .category-edit-area label {
+      display: block;
+      margin-bottom: 8px;
+      color: #444;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .category-edit-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .category-edit-row input {
+      min-width: 0;
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .category-edit-cancel {
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .category-modal { padding: 20px; }
+      .category-modal-form { flex-direction: column; }
+      .category-modal-form button { min-height: 42px; }
+      .category-modal-item { align-items: flex-start; }
+      .category-modal-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard">
+
+    <aside class="sidebar" id="sidebar">
+
+      <a href="index.html" class="brand">
+        <span class="brand-icon">F</span>
+        <span>Food<span>Hub</span></span>
+      </a>
+
+      <div class="restaurant-profile">
+        <div class="restaurant-avatar">B</div>
+        <div>
+          <strong>Brasa Burger</strong>
+          <small>Painel do restaurante</small>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+
+        <span class="nav-label">PRINCIPAL</span>
+
+        <a href="#inicio" class="nav-link active">
+          <span class="nav-icon">⌂</span>
+          <span>Visão geral</span>
+        </a>
+
+        <a href="#pedidos" class="nav-link">
+          <span class="nav-icon">▤</span>
+          <span>Pedidos</span>
+          <span class="nav-count" id="newOrderCount">0</span>
+        </a>
+
+        <span class="nav-label">GESTÃO DA LOJA</span>
+
+        <a href="#cardapio" class="nav-link">
+          <span class="nav-icon">☷</span>
+          <span>Cardápio</span>
+        </a>
+
+        <a href="#relatorios" class="nav-link">
+          <span class="nav-icon">▥</span>
+          <span>Relatórios</span>
+        </a>
+
+        <span class="nav-label">PREFERÊNCIAS</span>
+
+        <a href="#configuracoes" class="nav-link">
+          <span class="nav-icon">⚙</span>
+          <span>Configurações</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+  <div class="sidebar-status">
+    <span class="status-dot"></span>
+    <div>
+      <strong>Loja ativa</strong>
+      <small>Recebendo pedidos</small>
+    </div>
+  </div>
+
+  <a href="index.html" class="store-link">
+    ↗ Ver minha loja
+  </a>
+
+  <button type="button" class="logout-button" id="logoutButton">
+    ↪ Sair da minha conta
+  </button>
+
+</div>
+
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle">☰</button>
+          <div>
+            <span class="breadcrumb">FoodHub / Painel</span>
+            <h1>Visão geral</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="today-label" id="currentDate"></span>
+          <div class="user-avatar">A</div>
+        </div>
+      </header>
+
+      <!-- VISÃO GERAL -->
+
+      <section class="welcome-section" id="inicio">
+        <div>
+          <span class="section-eyebrow">PAINEL DO RESTAURANTE</span>
+          <h2>Olá, administrador.</h2>
+          <p>Acompanhe os pedidos e gerencie sua operação.</p>
+        </div>
+
+        <button class="primary-button" id="viewOrders">
+          Ver pedidos <span>→</span>
+        </button>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Pedidos de hoje</span>
+            <span class="stat-icon">▤</span>
+          </div>
+          <strong id="todayOrders">0</strong>
+          <small>Total recebido hoje</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Pedidos pendentes</span>
+            <span class="stat-icon orange">◷</span>
+          </div>
+          <strong id="pendingOrders">0</strong>
+          <small>Aguardando confirmação</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Em preparação</span>
+            <span class="stat-icon blue">♨</span>
+          </div>
+          <strong id="preparingOrders">0</strong>
+          <small>Pedidos em andamento</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Faturamento hoje</span>
+            <span class="stat-icon green">R$</span>
+          </div>
+          <strong id="todayRevenue">R$ 0,00</strong>
+          <small>Valor dos pedidos recebidos</small>
+        </article>
+      </section>
+
+      <!-- PEDIDOS -->
+
+      <section class="orders-section" id="pedidos">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">ACOMPANHAMENTO</span>
+            <h2>Pedidos recentes</h2>
+            <p>Gerencie os pedidos recebidos pela sua loja.</p>
+          </div>
+
+          <button class="secondary-button" id="refreshOrders">↻ Atualizar</button>
+        </div>
+
+        <div class="order-filters">
+          <button class="filter-button active" data-filter="todos">Todos</button>
+          <button class="filter-button" data-filter="novo">Novos</button>
+          <button class="filter-button" data-filter="confirmado">Confirmados</button>
+          <button class="filter-button" data-filter="preparando">Preparando</button>
+          <button class="filter-button" data-filter="concluido">Concluídos</button>
+        </div>
+
+        <div class="orders-container" id="ordersContainer">
+          <div class="empty-orders">
+            <div class="empty-icon">▤</div>
+            <h3>Nenhum pedido por enquanto</h3>
+            <p>Quando seus clientes fizerem pedidos, eles aparecerão aqui.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARDÁPIO -->
+
+      <section class="orders-section" id="cardapio">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">GERENCIAMENTO</span>
+            <h2>Meu cardápio</h2>
+            <p>Adicione e gerencie os produtos da sua loja.</p>
+          </div>
+        </div>
+
+        <div class="menu-management">
+
+          <div class="menu-left-column">
+
+            <form id="productForm" class="product-form">
+              <h3 id="productFormTitle">Adicionar produto</h3>
+
+              <input type="hidden" id="productId">
+
+              <label for="productName">Nome do produto</label>
+              <input id="productName" type="text" placeholder="Ex: Brasa Clássico" required>
+
+              <label for="productCategory">Categoria</label>
+              <select id="productCategory" required>
+                <option value="">Carregando categorias...</option>
+              </select>
+
+              <label for="productDescription">Descrição</label>
+              <textarea id="productDescription" placeholder="Descreva o produto"></textarea>
+
+              <label for="productPrice">Preço (R$)</label>
+              <input id="productPrice" type="number" min="0" step="0.01" placeholder="25.90" required>
+
+              <label for="productTag">Etiqueta (opcional)</label>
+              <input id="productTag" type="text" placeholder="Ex: Mais vendido">
+
+              <label class="product-availability">
+                <input id="productAvailable" type="checkbox" checked>
+                Produto disponível para venda
+              </label>
+
+              <div class="product-form-actions">
+                <button type="submit" class="primary-button" id="saveProduct">
+                  Salvar produto
+                </button>
+
+                <button type="button" class="secondary-button" id="cancelProductEdit" hidden>
+                  Cancelar edição
+                </button>
+              </div>
+            </form>
+
+            <section class="categories-management">
+              <div class="categories-header">
+                <div>
+                  <h3>Minhas categorias</h3>
+                  <p>Organize as categorias do seu cardápio.</p>
+                </div>
+
+                <button type="button" id="addCategoryButton" class="primary-button">
+                  + Gerenciar
+                </button>
+              </div>
+
+              <div id="categoriesContainer">
+                <p>Carregando categorias...</p>
+              </div>
+            </section>
+
+          </div>
+
+          <div class="products-management-list">
+            <div class="products-list-heading">
+              <h3>Produtos cadastrados</h3>
+            </div>
+
+            <div id="productsContainer">
+              <p>Carregando produtos...</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RELATÓRIOS -->
+
+      <section class="orders-section reports-section" id="relatorios">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">DESEMPENHO</span>
+            <h2>Relatórios de vendas</h2>
+            <p>Acompanhe os resultados e o desempenho da sua loja.</p>
+          </div>
+        </div>
+
+        <div class="reports-period">
+          <label for="reportPeriod">Período do relatório</label>
+          <select id="reportPeriod">
+            <option value="hoje">Hoje</option>
+            <option value="7dias">Últimos 7 dias</option>
+            <option value="30dias">Últimos 30 dias</option>
+            <option value="todos">Todo o período</option>
+          </select>
+        </div>
+
+        <div class="reports-grid">
+          <article class="report-card">
+            <span>Faturamento</span>
+            <strong id="reportRevenue">R$ 0,00</strong>
+            <small>Total em pedidos válidos</small>
+          </article>
+
+          <article class="report-card">
+            <span>Pedidos</span>
+            <strong id="reportOrders">0</strong>
+            <small>Pedidos no período</small>
+          </article>
+
+          <article class="report-card">
+            <span>Ticket médio</span>
+            <strong id="reportAverage">R$ 0,00</strong>
+            <small>Média por pedido</small>
+          </article>
+        </div>
+
+        <div class="top-products-card">
+          <h3>Produtos mais vendidos</h3>
+          <div id="topProductsList">
+            <p>Carregando relatório...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONFIGURAÇÕES: TODAS NO FINAL -->
+
+      <section class="store-settings-section" id="configuracoes">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">FUNCIONAMENTO</span>
+            <h2>Minha loja</h2>
+            <p>Controle quando seus clientes podem fazer pedidos.</p>
+          </div>
+        </div>
+
+        <div class="store-settings-card">
+          <div class="store-settings-info">
+            <span class="store-settings-indicator" id="lojaStatusIndicador"></span>
+
+            <div>
+              <strong id="lojaStatusTexto">Carregando status...</strong>
+              <p id="lojaStatusDescricao">
+                Consultando funcionamento da loja.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="primary-button"
+            id="lojaStatusBotao"
+            disabled
+          >
+            Carregando...
+          </button>
+        </div>
+      </section>
+
+      <!-- DADOS E CONTATO DA LOJA -->
+
+      <section class="store-settings-section">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">INFORMAÇÕES</span>
+            <h2>Dados da loja</h2>
+            <p>Atualize os dados e o contato do seu restaurante.</p>
+          </div>
+        </div>
+
+        <div class="delivery-settings-card">
+          <label for="storeName">Nome do restaurante</label>
+          <input type="text" id="storeName" placeholder="Ex: Brasa Burger">
+
+          <label for="storeAddress">Endereço da loja</label>
+          <input type="text" id="storeAddress" placeholder="Rua, número e bairro">
+
+          <label for="storePhone">Telefone de contato</label>
+          <input type="tel" id="storePhone" placeholder="(98) 99999-9999">
+
+          <label for="storeWhatsapp">WhatsApp para receber pedidos</label>
+          <input type="tel" id="storeWhatsapp" placeholder="(98) 99999-9999">
+
+          <button type="button" class="primary-button" id="saveStoreInfo">
+            Salvar dados da loja
+          </button>
+        </div>
+      </section>
+
+      <!-- HORÁRIOS DE FUNCIONAMENTO -->
+
+      <section class="store-settings-section">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">EXPEDIENTE</span>
+            <h2>Horários de funcionamento</h2>
+            <p>Configure os dias e horários em que sua loja funciona.</p>
+          </div>
+        </div>
+
+        <div class="delivery-settings-card">
+          <div id="businessHoursList">
+
+            <div class="business-day">
+              <strong>Segunda-feira</strong>
+              <input type="time" id="hoursSegundaAbertura" value="18:00">
+              <span>até</span>
+              <input type="time" id="hoursSegundaFechamento" value="23:00">
+              <label>
+                <input type="checkbox" id="hoursSegundaFechado">
+                Fechado
+              </label>
+            </div>
+
+            <div class="business-day">
+              <strong>Terça-feira</strong>
+              <input type="time" id="hoursTercaAbertura" value="18:00">
+              <span>até</span>
+              <input type="time" id="hoursTercaFechamento" value="23:00">
+              <label>
+                <input type="checkbox" id="hoursTercaFechado">
+                Fechado
+              </label>
+            </div>
+
+            <div class="business-day">
+              <strong>Quarta-feira</strong>
+              <input type="time" id="hoursQuartaAbertura" value="18:00">
+              <span>até</span>
+              <input type="time" id="hoursQuartaFechamento" value="23:00">
+              <label>
+                <input type="checkbox" id="hoursQuartaFechado">
+                Fechado
+              </label>
+            </div>
+
+            <div class="business-day">
+              <strong>Quinta-feira</strong>
+              <input type="time" id="hoursQuintaAbertura" value="18:00">
+              <span>até</span>
+              <input type="time" id="hoursQuintaFechamento" value="23:00">
+              <label>
+                <input type="checkbox" id="hoursQuintaFechado">
+                Fechado
+              </label>
+            </div>
+
+            <div class="business-day">
+              <strong>Sexta-feira</strong>
+              <input type="time" id="hoursSextaAbertura" value="18:00">
+              <span>até</span>
+              <input type="time" id="hoursSextaFechamento" value="23:00">
+              <label>
+                <input type="checkbox" id="hoursSextaFechado">
+                Fechado
+              </label>
+            </div>
+
+            <div class="business-day">
+              <strong>Sábado</strong>
+              <input type="time" id="hoursSabadoAbertura" value="18:00">
+              <span>até</span>
+              <input type="time" id="hoursSabadoFechamento" value="23:00">
+              <label>
+                <input type="checkbox" id="hoursSabadoFechado">
+                Fechado
+              </label>
+            </div>
+
+            <div class="business-day">
+              <strong>Domingo</strong>
+              <input type="time" id="hoursDomingoAbertura" value="18:00">
+              <span>até</span>
+              <input type="time" id="hoursDomingoFechamento" value="23:00">
+              <label>
+                <input type="checkbox" id="hoursDomingoFechado">
+                Fechado
+              </label>
+            </div>
+
+          </div>
+
+          <button type="button" class="primary-button" id="saveBusinessHours">
+            Salvar horários
+          </button>
+        </div>
+      </section>
+
+      <!-- TAXAS DE ENTREGA -->
+
+      <section class="delivery-settings-section" id="configuracaoEntrega">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">ENTREGAS</span>
+            <h2>Taxas de entrega</h2>
+            <p>Defina quanto seus clientes pagarão pela entrega.</p>
+          </div>
+        </div>
+
+        <div class="delivery-settings-card">
+
+          <label for="deliveryMode">Forma de cobrança</label>
+          <select id="deliveryMode">
+            <option value="fixa">Taxa fixa para toda a cidade</option>
+            <option value="regiao">Taxa por bairro ou região</option>
+          </select>
+
+          <div id="fixedDeliveryArea">
+            <label for="fixedDeliveryFee">Valor da entrega (R$)</label>
+            <input
+              type="number"
+              id="fixedDeliveryFee"
+              min="0"
+              step="0.01"
+              placeholder="Ex: 5.00"
+            >
+          </div>
+
+          <div id="regionalDeliveryArea" hidden>
+            <h3>Regiões cadastradas</h3>
+            <p>Cadastre os bairros e o valor da entrega para cada um.</p>
+
+            <form id="deliveryRegionForm">
+              <label for="deliveryRegionName">Nome do bairro ou região</label>
+              <input
+                type="text"
+                id="deliveryRegionName"
+                placeholder="Ex: Centro"
+                required
+              >
+
+              <label for="deliveryRegionFee">Taxa de entrega (R$)</label>
+              <input
+                type="number"
+                id="deliveryRegionFee"
+                min="0"
+                step="0.01"
+                placeholder="Ex: 5.00"
+                required
+              >
+
+              <button type="submit" class="primary-button">
+                + Adicionar região
+              </button>
+            </form>
+
+            <div id="deliveryRegionsList">
+              <p>Nenhuma região cadastrada.</p>
+            </div>
+          </div>
+
+          <button type="button" class="primary-button" id="saveDeliverySettings">
+            Salvar configuração de entrega
+          </button>
+
+          <p id="deliverySettingsMessage"></p>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>FoodHub © 2026</span>
+        <span>Sistema de gerenciamento de pedidos</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- JANELA DE GERENCIAMENTO DE CATEGORIAS -->
+
+  <div class="category-modal-overlay" id="categoryModalOverlay">
+    <section class="category-modal" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+      <div class="category-modal-top">
+        <div>
+          <h2 id="categoryModalTitle">Gerenciar categorias</h2>
+          <p>Adicione e organize as categorias do seu cardápio.</p>
+        </div>
+
+        <button type="button" class="category-modal-close" id="closeCategoryModal" aria-label="Fechar">×</button>
+      </div>
+
+      <form class="category-modal-form" id="categoryForm">
+        <input id="categoryNameInput" type="text" placeholder="Nome da nova categoria" maxlength="40" required>
+        <button type="submit" id="saveCategoryButton">Adicionar</button>
+      </form>
+
+      <div class="category-edit-area" id="categoryEditArea">
+        <label for="categoryEditInput">Editar nome da categoria</label>
+        <div class="category-edit-row">
+          <input id="categoryEditInput" type="text" maxlength="40">
+          <button type="button" class="category-edit-save" id="saveCategoryEdit">Salvar</button>
+          <button type="button" class="category-edit-cancel" id="cancelCategoryEdit">Cancelar</button>
+        </div>
+      </div>
+
+      <h3 class="category-modal-list-title">CATEGORIAS CADASTRADAS</h3>
+      <div class="category-modal-list" id="categoryModalList">
+        <div class="category-modal-empty">Carregando categorias...</div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="painel.js"></script>
+  <div class="logout-modal-overlay" id="logoutModal">
+  <div class="logout-modal">
+    <div class="logout-modal-icon">↪</div>
+
+    <h3>Sair da sua conta?</h3>
+    <p>Você precisará entrar novamente para acessar o painel.</p>
+
+    <div class="logout-modal-actions">
+      <button type="button" id="cancelLogout">
+        Cancelar
+      </button>
+
+      <button type="button" id="confirmLogout">
+        Sim, sair
+      </button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

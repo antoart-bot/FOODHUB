@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#171717">
+
+  <title>Entrar | FoodHub</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+  <main class="login-page">
+
+    <section class="login-brand">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">F</span>
+        <span>Food<span>Hub</span></span>
+      </a>
+
+      <div class="brand-content">
+        <span class="eyebrow">GESTÃO INTELIGENTE</span>
+        <h1>Seu restaurante.<br>Seu negócio.<br><span>Seu controle.</span></h1>
+        <p>Gerencie pedidos, acompanhe resultados e tenha sua operação em um só lugar.</p>
+      </div>
+
+      <span class="brand-footer">FoodHub © 2026</span>
+    </section>
+
+    <section class="login-content">
+
+      <div class="login-box">
+
+        <div class="mobile-brand">
+          <span class="brand-icon">F</span>
+          <strong>FoodHub</strong>
+        </div>
+
+        <span class="login-eyebrow">ÁREA DO RESTAURANTE</span>
+
+        <h2>Bem-vindo de volta.</h2>
+
+        <p class="login-description">
+          Entre com seus dados para acessar o painel.
+        </p>
+
+        <form id="loginForm">
+
+          <div class="form-group">
+            <label for="email">E-mail</label>
+            <input
+              type="email"
+              id="email"
+              placeholder="seuemail@exemplo.com"
+              autocomplete="email"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <div class="password-label">
+              <label for="password">Senha</label>
+            </div>
+
+            <input
+              type="password"
+              id="password"
+              placeholder="Digite sua senha"
+              autocomplete="current-password"
+              required
+            >
+          </div>
+
+          <p class="login-error" id="loginError"></p>
+
+          <button type="submit" id="loginButton">
+            Entrar no painel <span>→</span>
+          </button>
+
+        </form>
+
+        <p class="login-help">
+          Problemas para acessar? Entre em contato com o suporte.
+        </p>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script type="module" src="login.js"></script>
+
+</body>
+</html>
